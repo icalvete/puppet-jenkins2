@@ -53,4 +53,14 @@ class jenkins2::config {
       mode   => '0644',
     }
   }
+
+  # El init.d del paquete deb comprueba la version de Java con un sed que, con
+  # versiones de 4 cifras (21.0.13.0.3), saca "21.0.130" y aborta el arranque.
+  # Se deja que coja solo la version principal ("21"), que la lista
+  # JAVA_ALLOWED_VERSIONS acepta. Arreglado a mano en hidra el 2026-11-11.
+  file_line{'jenkins_initd_java_version':
+    path  => '/etc/init.d/jenkins',
+    match => '^JAVA_VERSION=',
+    line  => 'JAVA_VERSION=$($JAVA -version 2>&1 | sed -n "s/.* version \"\([0-9]*\).*/\1/p")',
+  }
 }
