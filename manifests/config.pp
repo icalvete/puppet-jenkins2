@@ -30,18 +30,10 @@ class jenkins2::config {
     backup  => true
   }
 
-  $jenkins2_install_state_name_changes = [
-    "defnode ien installStateName ''",
-    "set \$ien/#text RUNNING"
-  ]
-
-  augeas{'jenkins2_install_state_name' :
-    incl    => "${jenkins2::params::config_path}/config.xml",
-    context => "/files/${jenkins2::params::config_path}/config.xml/hudson",
-    lens    => 'Xml.lns',
-    changes => $jenkins2_install_state_name_changes,
-    notify  => Service[$jenkins2::params::service]
-  }
+  # Ya no se fuerza <installStateName>RUNNING</installStateName> en config.xml:
+  # Jenkins lo quita al arrancar, asi que Puppet lo volvia a poner en cada
+  # pasada y reiniciaba Jenkins siempre. El asistente de instalacion no sale
+  # porque Jenkins guarda su estado en jenkins.install.InstallUtil.lastExecVersion.
 
   if $jenkins2::ssl {
     file {'jenkins_keystore':
